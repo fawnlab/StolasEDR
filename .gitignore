@@ -1,0 +1,21 @@
+/target
+/dist
+*.swp
+.idea/
+.vscode/
+
+# Business documents, not published
+/internal
+
+# Private: cloud backend and paid feed, its own repository
+/cloud
+
+# Secrets: never in the repository (release and feed signing keys stay offline)
+.env
+.env.*
+.dev.vars
+*.pem
+*.key
+
+# Plans and specs for the owner, not published
+/TZ_*.md

@@ -1,0 +1,54 @@
+[Unit]
+Description=StolasEDR — security agent for Linux servers (HadesHound)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/stolasedrd
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5s
+Environment=STOLASEDR_LOG=info
+# Limits glibc allocator arenas when built against glibc; no effect on the
+# static musl build.
+Environment=MALLOC_ARENA_MAX=2
+
+# Directories managed by systemd: /run/stolasedr, /var/lib/stolasedr,
+# /etc/stolasedr. All of them are private to root.
+RuntimeDirectory=stolasedr
+RuntimeDirectoryMode=0700
+StateDirectory=stolasedr
+StateDirectoryMode=0700
+ConfigurationDirectory=stolasedr
+ConfigurationDirectoryMode=0700
+
+# The agent runs as root because it must inspect every process and file and,
+# on explicit request, lock accounts or quarantine files. Sandboxing options
+# that would hide parts of the system from it (PrivateTmp, ProtectHome,
+# ProtectSystem, ProtectProc) are deliberately not used: malware loves /tmp,
+# /dev/shm and home directories. MemoryDenyWriteExecute is not set because
+# the YARA engine compiles rules to native code.
+NoNewPrivileges=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+# Stay a good neighbour on the servers we protect. Typical usage is
+# 20-60 MB; these are hard ceilings, not targets.
+Nice=5
+CPUWeight=50
+IOWeight=50
+IOSchedulingClass=idle
+MemoryHigh=128M
+MemoryMax=192M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target

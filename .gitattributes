@@ -1,0 +1,5 @@
+# Shell scripts and unit files must keep LF line endings even when the
+# repository is checked out on Windows.
+* text=auto eol=lf
+*.sh text eol=lf
+*.service text eol=lf

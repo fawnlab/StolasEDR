@@ -1,0 +1,37 @@
+[package]
+name = "stolasedr-core"
+description = "Shared library for the StolasEDR agent and CLI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+chrono = { workspace = true }
+libc = { workspace = true }
+regex = { workspace = true }
+ring = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["net", "io-util", "time"] }
+toml = { workspace = true }
+yara-x = { workspace = true, optional = true }
+md-5 = { workspace = true }
+base64 = { workspace = true }
+ed25519-dalek = { workspace = true }
+
+[features]
+# YARA rule engine for the file scanner. Adds roughly 15-20 MB to the binary;
+# without it the built-in pattern rules are used alone.
+yara = ["dep:yara-x"]
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt"] }

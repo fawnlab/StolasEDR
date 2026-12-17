@@ -1,0 +1,26 @@
+[package]
+name = "stolasedr"
+description = "Command-line interface for the StolasEDR agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[features]
+default = ["yara"]
+# Lets `stolasedr check` use the same YARA rules as the agent.
+yara = ["stolasedr-core/yara"]
+
+[dependencies]
+stolasedr-core = { workspace = true }
+anyhow = { workspace = true }
+clap = { workspace = true }
+console = { workspace = true }
+dialoguer = { workspace = true }
+nix = { workspace = true }
+libc = { workspace = true }
+tokio = { workspace = true, features = ["rt", "macros", "net", "io-util", "time"] }

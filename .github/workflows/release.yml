@@ -1,0 +1,113 @@
+name: Release
+
+# A tag vX.Y.Z builds static binaries for x86_64 and aarch64 and creates a
+# DRAFT release with the archives and SHA256SUMS. CI never holds the release
+# signing key: the owner signs SHA256SUMS offline, uploads SHA256SUMS.sig and
+# publishes the draft (docs/RELEASING.md). Installers and agents accept only
+# signed releases, and `releases/latest` never points at a draft.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # A release with placeholder keys would install nothing (get.sh refuses)
+  # and accept no update or rule feed: stop before building anything.
+  keys:
+    name: release keys are set
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: No placeholder in get.sh
+        run: |
+          if grep -n 'RELEASE_KEY_NOT_SET' packaging/get.sh; then
+            echo "packaging/get.sh still has the placeholder release key (docs/RELEASING.md, "Once: create the release key")" >&2
+            exit 1
+          fi
+      - name: get.sh and release.rs hold the same P-256 key
+        run: bash packaging/check-release-key.sh
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Release and feed keys are valid
+        run: cargo test -p stolasedr-core --lib -- --ignored keys_are_set
+
+  build:
+    name: build ${{ matrix.arch }}
+    needs: keys
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: x86_64
+            os: ubuntu-24.04
+          - arch: aarch64
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches the crate version
+        run: |
+          version="$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match Cargo.toml version $version" >&2
+            exit 1
+          fi
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.arch }}-unknown-linux-musl
+      - name: musl tools
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Build, test and pack
+        run: bash packaging/build-dist.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.arch }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist
+      - name: Checksums
+        run: |
+          cp packaging/get.sh dist/get.sh
+          cd dist
+          sha256sum stolasedr-*.tar.gz get.sh > SHA256SUMS
+          cat SHA256SUMS
+      # Build provenance (who built what from which commit), verifiable with
+      # `gh attestation verify`. In addition to, not instead of, the signature.
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist/stolasedr-*.tar.gz"
+      - name: Release notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="## $version" '
+            index($0, v) == 1 { on = 1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          printf '\n---\nVerify: `openssl dgst -sha256 -verify release.pub -signature SHA256SUMS.sig SHA256SUMS && sha256sum -c --ignore-missing SHA256SUMS`\n' >> notes.md
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "StolasEDR ${GITHUB_REF_NAME#v}" --notes-file notes.md \
+            dist/stolasedr-*.tar.gz dist/get.sh dist/SHA256SUMS

@@ -1,0 +1,211 @@
+# StolasEDR configuration.
+# Location: /etc/stolasedr/config.toml, mode 0600, owner root.
+# Every section and key is optional; missing values fall back to defaults.
+# Apply changes with: sudo systemctl reload stolasedr
+
+[general]
+# Language of alerts, reports, the bot and the CLI: "en" or "ru".
+language = "en"
+# "monitor" only alerts. "protect" also responds automatically: bans
+# attackers (nftables), stops crypto-miners and quarantines critical files.
+# Each action can be switched off in [protect].
+mode = "monitor"
+# Name shown in alerts instead of the kernel hostname.
+# server_name = "web-01"
+
+[telegram]
+# Prefer `sudo stolasedr telegram set`, which validates and tests the values.
+enabled = false
+bot_token = ""
+chat_id = ""
+# Bot commands (/status, /events, ...) from these Telegram user ids only.
+# `telegram set` adds you automatically for a private chat.
+commands_enabled = true
+admin_user_ids = []
+# Hash of the PIN for dangerous commands; set with `sudo stolasedr telegram pin`.
+action_pin_hash = ""
+
+[alerts]
+# Alerts below this severity are logged but not sent: "info", "warning", "critical".
+min_severity = "info"
+# Identical alerts within this many seconds are collapsed. 0 disables.
+dedup_window_secs = 600
+# How each kind of alert reaches Telegram: "instant" (a message per alert,
+# the default), "digest" (one summary every digest_interval_mins), "report"
+# (only counted in the daily report) or "off". Everything is still written to
+# the event history. Change from the CLI: sudo stolas alerts
+digest_interval_mins = 60
+
+[alerts.delivery]
+ssh_brute_force = "digest"
+http_scanner = "digest"
+http_brute_force = "digest"
+service_brute_force = "digest"
+# ssh_login = "report"
+
+[persistence]
+# SSH authorized_keys, cron, systemd units, sudoers, ld.so.preload, new users.
+enabled = true
+interval_secs = 60
+
+[processes]
+# Crypto-miners, disguised processes, reverse shells, shells started by the
+# web server, malicious command lines.
+enabled = true
+interval_secs = 30
+# Check every new process the moment it starts (kernel process events).
+realtime = true
+
+[webshells]
+# Web shells in web roots; droppers, reverse shells and miners in temporary
+# directories; ransom notes and encrypted files everywhere below these paths.
+enabled = true
+paths = ["/var/www", "/srv", "/home"]
+temp_paths = ["/tmp", "/var/tmp", "/dev/shm"]
+exclude_dirs = ["node_modules", ".git", ".cache", ".npm", ".cargo", ".rustup", ".nvm", ".local", "systemd-private-*"]
+# Quick scan: only files changed since the previous scan.
+quick_scan_interval_secs = 600
+# Full scan: every file.
+full_scan_interval_hours = 24
+max_file_size_kb = 2048
+# Executables in temporary directories are checked by YARA up to this size.
+max_binary_size_kb = 32768
+# Check files the moment they are written (inotify). Directories beyond
+# max_watches are left to the quick scan.
+realtime = true
+max_watches = 16384
+
+[yara]
+# Built-in rules are always loaded; extra *.yar files go to rules_dir.
+# After adding files run: sudo stolasedr rules reload
+enabled = true
+rules_dir = "/etc/stolasedr/rules"
+
+[ransomware]
+# Hidden decoy files (.0000-stolasedr-decoy.docx). Any change = alert.
+# Sites directly under /var/www and /srv get their own decoy too.
+enabled = true
+canary_dirs = ["/root", "/srv", "/var/www", "/var/backups"]
+canary_in_home_dirs = true
+interval_secs = 10
+
+[ssh]
+enabled = true
+# Failed attempts from one IP within window_secs that raise an alert.
+failure_threshold = 10
+window_secs = 300
+# Informational alert on every successful SSH login (de-duplicated per user and IP).
+notify_logins = true
+
+[services]
+# Password guessing on mail (Postfix, Exim, Dovecot), FTP (vsftpd, ProFTPD,
+# Pure-FTPd) and databases (MySQL/MariaDB, PostgreSQL).
+enabled = true
+failure_threshold = 10
+window_secs = 600
+
+[http]
+# Access logs: common/combined (nginx, Apache, LiteSpeed, Traefik) or JSON
+# (Caddy, Traefik, custom formats).
+enabled = true
+access_logs = ["/var/log/nginx/access.log", "/var/log/apache2/access.log", "/var/log/httpd/access_log"]
+# Also follow per-site access logs found in /var/log/nginx, apache2, httpd,
+# caddy, traefik and /usr/local/lsws/logs.
+auto_discover = true
+requests_per_ip_per_min = 600
+not_found_per_ip_per_min = 120
+scanner_hits_per_ip_per_min = 20
+# Login form submissions (wp-login.php, xmlrpc.php, Joomla, phpMyAdmin, /login)
+# from one address per minute.
+login_attempts_per_ip_per_min = 20
+errors_5xx_per_min = 300
+# Reverse proxies (IP or CIDR). Requests from them are attributed to the client
+# address found later in the log line; add $http_cf_connecting_ip or
+# $http_x_forwarded_for to the nginx log_format. Proxies are never banned.
+# Default: all Cloudflare ranges plus loopback. Uncomment to replace the list.
+# trusted_proxies = ["127.0.0.0/8", "::1/128"]
+
+[network]
+# SYN floods, packet floods and connection floods (alerts only).
+enabled = true
+interval_secs = 10
+syn_recv_threshold = 256
+min_packets_per_sec = 20000
+min_connections = 2000
+spike_multiplier = 8.0
+
+[report]
+# Daily Telegram report at this hour (server local time, 0-23).
+enabled = true
+hour = 9
+
+[protect]
+# Only used when general.mode = "protect".
+ban_ssh_bruteforce = true
+ban_http_attackers = true
+ban_service_bruteforce = true
+kill_miners = true
+quarantine_critical_files = true
+# Freeze (SIGSTOP) the process that encrypts files. Undo: kill -CONT <pid>
+suspend_ransomware = true
+# First ban; repeat offenders get 4x longer each time, up to max_ban_minutes.
+ban_minutes = 60
+max_ban_minutes = 10080
+# Never banned, in addition to the allowlist, trusted proxies, loopback and
+# any address with an open SSH session to this server.
+never_ban = []
+
+[audit]
+# Security audit with a 0-100 score; alerts when new problems appear.
+enabled = true
+interval_hours = 6
+alert_on_new_problems = true
+
+[rootkit]
+# Rootkit hunt: processes, files and kernel modules hidden from normal tools
+# (raw syscalls compared with libc), libraries injected into the agent,
+# known rootkit artifacts. First run 10 minutes after start.
+enabled = true
+interval_hours = 6
+
+[cloud]
+# StolasEDR cloud (subscription): signed rule feed, collective blocklist,
+# heartbeat watchdog and off-host copies of alerts. Connect with
+# `sudo stolas enroll <token>`; without it the agent works standalone and
+# sends nothing. Enrolment sets the address (default below).
+# What is sent: docs/CLOUD_PROTOCOL.md.
+# url = "https://api.stolasedr.com"
+# Report attacking addresses for collective blocking.
+share_attackers = true
+# Protect mode: ban addresses that attacked servers of several customers
+# recently (the StolasEDR network pool; bans expire on their own).
+use_blocklist = true
+heartbeat_secs = 300
+feed_check_hours = 6
+# What the admin panel may ask this agent to do. "read" = every read-only
+# method (status, processes, users, events, audit, ...); actions by name:
+# quarantine_add, quarantine_restore, quarantine_delete, allow_add,
+# allow_remove, lock_user, unlock_user, delete_user, kill_process, ban_ip,
+# unban_ip, update_install. Decided here, so a compromised cloud cannot
+# widen it. Easiest: `sudo stolas panel allow read|standard|full`
+# (`sudo stolas panel show` prints the current list). Example, "standard":
+#   panel_commands = ["read", "ban_ip", "unban_ip", "quarantine_add",
+#                     "quarantine_restore", "quarantine_delete",
+#                     "kill_process", "lock_user", "unlock_user"]
+panel_commands = ["read", "ban_ip", "unban_ip"]
+
+[updates]
+# Agent updates from signed releases: "notify" (alert, install with
+# `sudo stolas update`), "auto" (install, roll back by itself if the new
+# version does not start) or "off". The check downloads a signed list from
+# `url`; nothing about the server is sent.
+mode = "notify"
+check_interval_hours = 6
+# url = "https://github.com/hadeshound/StolasEDR/releases/latest/download"
+
+[account]
+# Link to the StolasEDR admin panel; filled in when the server is connected.
+# Plans: "solo" (1 server), "pack" (5), "flock" (15, up to 3 watchers), "custom".
+plan = "solo"
+# server_id = ""
+# watcher_id = ""
