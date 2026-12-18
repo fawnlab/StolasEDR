@@ -50,7 +50,7 @@ the feed key).
    ```bash
    gh release download vX.Y.Z -p 'SHA256SUMS' -p '*.tar.gz' -p get.sh -D rel && cd rel
    sha256sum -c SHA256SUMS
-   gh attestation verify stolasedr-X.Y.Z-x86_64.tar.gz -R hadeshound/StolasEDR
+   gh attestation verify stolasedr-X.Y.Z-x86_64.tar.gz -R fawnlab/StolasEDR
    openssl dgst -sha256 -sign ~/stolasedr-release.key -out SHA256SUMS.sig SHA256SUMS
    openssl dgst -sha256 -verify ~/stolasedr-release.pub -signature SHA256SUMS.sig SHA256SUMS
    gh release upload vX.Y.Z SHA256SUMS.sig

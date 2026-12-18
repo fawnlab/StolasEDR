@@ -79,7 +79,9 @@ systemctl daemon-reload
 
 # Old ransomware decoys; the new agent places its own.
 for dir in /root /srv /var/www /var/backups /home; do
-    [ -d "$dir" ] && find "$dir" -xdev -maxdepth 2 -name '.0000-markashield-decoy.docx' -delete 2>/dev/null || true
+    if [ -d "$dir" ]; then
+        find "$dir" -xdev -maxdepth 2 -name '.0000-markashield-decoy.docx' -delete 2>/dev/null || true
+    fi
 done
 
 echo "Installing StolasEDR"

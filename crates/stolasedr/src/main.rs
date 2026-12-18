@@ -19,7 +19,7 @@ use stolasedr_core::i18n::Language;
 #[command(
     name = "StolasEDR",
     bin_name = "stolasedr",
-    version = concat!(env!("CARGO_PKG_VERSION"), " (alpha)"),
+    version,
     about = "StolasEDR: lightweight security agent for Linux servers",
     long_about = "StolasEDR: lightweight security agent for Linux servers.\n\n\
                   Run without arguments for an interactive menu.",

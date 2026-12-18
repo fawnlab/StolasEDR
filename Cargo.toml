@@ -12,7 +12,7 @@ edition = "2021"
 rust-version = "1.80"
 license = "FSL-1.1-ALv2"
 authors = ["HadesHound"]
-repository = "https://github.com/hadeshound/StolasEDR"
+repository = "https://github.com/fawnlab/StolasEDR"
 homepage = "https://stolasedr.com"
 
 [workspace.dependencies]
@@ -24,7 +24,7 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 clap = { version = "4", features = ["derive"] }
 console = "0.15"
 dialoguer = { version = "0.11", default-features = false, features = ["password"] }
-ed25519-dalek = "2"
+ed25519-dalek = "3"
 libc = "0.2"
 nix = { version = "0.29", features = ["user", "fs"] }
 regex = "1"
@@ -33,7 +33,7 @@ sha2 = "0.10"
 walkdir = "2"
 yara-x = "1"
 md-5 = "0.10"
-rusqlite = { version = "0.32", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 # rustls (ring backend) keeps the binary free of OpenSSL and makes static musl builds easy.
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 serde = { version = "1", features = ["derive"] }

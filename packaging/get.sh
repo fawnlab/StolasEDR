@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # StolasEDR one-command installer.
 #
-#   curl -fsSL https://github.com/hadeshound/StolasEDR/releases/latest/download/get.sh | sudo bash
+#   curl -fsSL https://github.com/fawnlab/StolasEDR/releases/latest/download/get.sh | sudo bash
 #   curl -fsSL .../get.sh | sudo bash -s -- --token <token from the panel>
 #
 # Options:
@@ -20,7 +20,7 @@
 # with openssl), and the archive must match its checksum in that list.
 set -euo pipefail
 
-RELEASES="${STOLASEDR_RELEASES:-https://github.com/hadeshound/StolasEDR/releases}"
+RELEASES="${STOLASEDR_RELEASES:-https://github.com/fawnlab/StolasEDR/releases}"
 
 # Release signing public key (docs/RELEASING.md).
 RELEASE_PUBLIC_KEY='-----BEGIN PUBLIC KEY-----
@@ -72,8 +72,8 @@ main() {
         command -v "$tool" >/dev/null 2>&1 || die "$tool is required (install it with your package manager)"
     done
     # A placeholder or damaged key is not a key: refuse rather than skip checks.
-    printf '%s
-' "$RELEASE_PUBLIC_KEY" | openssl pkey -pubin -noout >/dev/null 2>&1         || die "this installer has no valid release key; install from a release archive"
+    printf '%s\n' "$RELEASE_PUBLIC_KEY" | openssl pkey -pubin -noout >/dev/null 2>&1 \
+        || die "this installer has no valid release key; install from a release archive"
 
     local arch
     arch="$(uname -m)"

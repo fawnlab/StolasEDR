@@ -201,7 +201,7 @@ panel_commands = ["read", "ban_ip", "unban_ip"]
 # `url`; nothing about the server is sent.
 mode = "notify"
 check_interval_hours = 6
-# url = "https://github.com/hadeshound/StolasEDR/releases/latest/download"
+# url = "https://github.com/fawnlab/StolasEDR/releases/latest/download"
 
 [account]
 # Link to the StolasEDR admin panel; filled in when the server is connected.

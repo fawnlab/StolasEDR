@@ -114,7 +114,7 @@ fn paint_text(line: &str) -> String {
 pub fn render(owl: Art, columns: usize) -> Option<Vec<String>> {
     let mark = wordmark("STOLAS EDR");
     let mark_width = mark.iter().map(|l| l.len()).max().unwrap_or(0);
-    let tagline = format!("EDR for Linux servers · v{VERSION} (alpha)");
+    let tagline = format!("EDR for Linux servers · v{VERSION}");
     let studio = "by HadesHound";
     let owl_width = width(owl);
     let gap = 3;

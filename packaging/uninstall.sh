@@ -30,11 +30,13 @@ rm -f /usr/local/sbin/stolasedr-uninstall
 
 # Ransomware decoy files placed by the agent.
 for dir in /root /srv /var/www /var/backups /home; do
-    [ -d "$dir" ] && find "$dir" -xdev -maxdepth 2 -name '.0000-stolasedr-decoy.docx' -delete 2>/dev/null || true
+    if [ -d "$dir" ]; then
+        find "$dir" -xdev -maxdepth 2 -name '.0000-stolasedr-decoy.docx' -delete 2>/dev/null || true
+    fi
 done
 
 if [ "${1:-}" = "--purge" ]; then
-    if [ -d /var/lib/stolasedr/quarantine ] && [ -n "$(ls -A /var/lib/stolasedr/quarantine 2>/dev/null | grep -v '^index.json$' || true)" ]; then
+    if [ -n "$(find /var/lib/stolasedr/quarantine -mindepth 1 -maxdepth 1 ! -name index.json 2>/dev/null || true)" ]; then
         echo "Note: deleting quarantined files in /var/lib/stolasedr/quarantine"
     fi
     rm -rf /etc/stolasedr /var/lib/stolasedr

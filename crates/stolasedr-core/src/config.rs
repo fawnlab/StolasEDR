@@ -633,7 +633,7 @@ impl fmt::Debug for Updates {
 pub const DEFAULT_CLOUD_URL: &str = "https://api.stolasedr.com";
 
 pub const DEFAULT_RELEASES_URL: &str =
-    "https://github.com/hadeshound/StolasEDR/releases/latest/download";
+    "https://github.com/fawnlab/StolasEDR/releases/latest/download";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

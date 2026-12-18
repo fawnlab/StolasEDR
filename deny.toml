@@ -16,7 +16,11 @@ all-features = true
 # them directly; transitive ones are for their parents to replace.
 unmaintained = "workspace"
 yanked = "deny"
-ignore = []
+ignore = [
+    # chrono: no longer maintained, no known vulnerability. To be replaced
+    # with jiff; a real advisory against chrono would still fail this check.
+    "RUSTSEC-2026-0543",
+]
 
 [licenses]
 # Permissive licenses only: the agent is distributed as static binaries.
@@ -45,6 +49,8 @@ ignore = true
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
+# Our own crates depend on each other by path, without a version.
+allow-wildcard-paths = true
 # OpenSSL stays out: TLS is rustls, so static musl builds have no system
 # library to patch.
 deny = [

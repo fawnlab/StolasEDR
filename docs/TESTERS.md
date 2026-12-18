@@ -51,7 +51,7 @@ StolasEDR**. Панель присылает уведомления в Telegram 
 3. **Подключить сервер** → выберите систему и архитектуру → «Создать токен».
    Скопируйте команду и выполните её на сервере под root. Она выглядит так:
    ```bash
-   curl -fsSL https://github.com/hadeshound/StolasEDR/releases/latest/download/get.sh \
+   curl -fsSL https://github.com/fawnlab/StolasEDR/releases/latest/download/get.sh \
      | sudo bash -s -- --token <токен> --url <адрес облака> --lang ru
    ```
    Установщик проверяет подпись релиза и контрольную сумму, ставит агент и

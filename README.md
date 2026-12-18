@@ -190,14 +190,14 @@ bash packaging/build-dist.sh
 One command (checks the release signature and checksum before installing):
 
 ```bash
-curl -fsSL https://github.com/hadeshound/StolasEDR/releases/latest/download/get.sh | sudo bash
+curl -fsSL https://github.com/fawnlab/StolasEDR/releases/latest/download/get.sh | sudo bash
 ```
 
 With a cloud subscription, connect the server in the same step (token from
 the panel; `STOLASEDR_TOKEN=... sudo -E bash` keeps it out of `ps`):
 
 ```bash
-curl -fsSL https://github.com/hadeshound/StolasEDR/releases/latest/download/get.sh | sudo bash -s -- --token <token>
+curl -fsSL https://github.com/fawnlab/StolasEDR/releases/latest/download/get.sh | sudo bash -s -- --token <token>
 ```
 
 Installer options: `--lang ru` (language of alerts and the CLI, set before

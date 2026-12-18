@@ -103,7 +103,7 @@ cleanup() {
 trap cleanup EXIT
 
 echo "StolasEDR end-to-end test on $(hostname)"
-agent '{"cmd":"ping"}' | grep -q '"pong"' && pass "agent answers on the control socket" || fail "agent answers on the control socket"
+if agent '{"cmd":"ping"}' | grep -q '"pong"'; then pass "agent answers on the control socket"; else fail "agent answers on the control socket"; fi
 
 if [ "$protect" -eq 1 ]; then
     original_mode="$(sed -n '/^\[general\]/,/^\[/ s/^mode = "\(.*\)"/\1/p' "$CONFIG" | head -1)"
@@ -126,7 +126,7 @@ printf '<?php @eval($_POST["%s"]); ?>\n' "$TAG" > "$WEBROOT/shell.php"
 if wait_for_event web_shell 60 "shell.php"; then pass "web_shell alert"; else fail "web_shell alert"; fi
 if [ "$protect" -eq 1 ]; then
     sleep 2
-    [ ! -e "$WEBROOT/shell.php" ] && pass "web shell quarantined" || fail "web shell quarantined"
+    if [ ! -e "$WEBROOT/shell.php" ]; then pass "web shell quarantined"; else fail "web shell quarantined"; fi
 fi
 
 echo "2. Miner-like process started from /tmp"
